@@ -2,26 +2,34 @@
 
     python render.py --samples 0,3,8,11,15,21,26,31 --sheet preview.jpg
     python render.py --still 11.5 --out frame.png
+    python render.py --score --start 10 --duration 3 --out excerpt.mp4
     python render.py --score --out time-tree.mp4
 
 Requires Playwright and Chrome, Edge or Playwright Chromium. Install Pillow for
-contact sheets, or FFmpeg with libx264 for video. Use --score to include audio.
+contact sheets, or FFmpeg with libx264 for video. Video frames use a temporary
+localhost connection. The renderer does not require internet access.
 """
 
 import argparse
 import base64
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 import math
 from pathlib import Path
+import secrets
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 from playwright.sync_api import sync_playwright
 
 
 PAGE = Path(__file__).resolve().with_name("index.html")
+SCORE = PAGE.parent / "sound" / "score.wav"
+LENGTH = 32
 
 
 def arguments():
@@ -29,8 +37,10 @@ def arguments():
     parser.add_argument("--width", type=int, default=1920)
     parser.add_argument("--height", type=int, default=1080)
     parser.add_argument("--fps", type=int, default=60)
-    parser.add_argument("--duration", type=float, default=32)
-    parser.add_argument("--score", action="store_true", help="Include the original 32 s score and fade to black")
+    parser.add_argument("--start", type=float, default=0, help="first frame in seconds, for video only")
+    parser.add_argument("--duration", type=float, help="clip length in seconds (default: to 32 s)")
+    parser.add_argument("--wide", action="store_true", help="fixed audience camera")
+    parser.add_argument("--score", action="store_true", help="include sound/score.wav at the same time offset")
     parser.add_argument("--out", type=Path, help="MP4 or still PNG filename")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--still", type=float, metavar="SECONDS", help="single lossless PNG")
@@ -39,6 +49,12 @@ def arguments():
     parser.add_argument("--thumb", type=int, default=480, help="thumbnail width for --samples")
     parser.add_argument("--cols", type=int, default=3, help="columns for --samples")
     args = parser.parse_args()
+    if not (0 <= args.start < LENGTH):
+        parser.error("--start must be between 0 and 32 seconds, excluding 32")
+    if args.duration is None:
+        args.duration = LENGTH - args.start
+    if args.start and (args.samples is not None or args.still is not None):
+        parser.error("--start applies to video only; --samples and --still use absolute times")
     if min(args.width, args.height, args.fps, args.thumb, args.cols) <= 0 or not (0 < args.duration < math.inf):
         parser.error("All dimensions, fps, duration and columns must be positive")
     if args.sheet is not None and args.samples is None:
@@ -61,6 +77,8 @@ def arguments():
         times = []
         if args.width % 2 or args.height % 2 or round(args.duration * args.fps) < 1:
             parser.error("Video needs even dimensions and at least one frame")
+        if args.score and (not SCORE.is_file() or args.start + args.duration > LENGTH + 1e-8):
+            parser.error("--score requires sound/score.wav and a clip inside the 32 s score")
         args.out = args.out or Path("time-tree.mp4")
         extensions = (".mp4",)
     if any(not (0 <= t < math.inf) for t in times):
@@ -90,33 +108,124 @@ def contact_sheet(args, frame):
     sheet.save(args.out, quality=95, subsampling=0)
 
 
-def video(args, frame):
+@contextmanager
+def receiver(args, pipe, total):
+    """Serve only this self-contained scene and accept one ordered JPEG stream."""
+    html = PAGE.read_bytes()
+    route = "/" + secrets.token_urlsafe(24)
+    count = 0
+    start = None
+
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        disable_nagle_algorithm = True
+
+        def log_message(self, *values):
+            pass
+
+        def do_GET(self):
+            if self.headers.get("Host") != host or self.path != route + ("?capture=1&wide=1" if args.wide else "?capture=1"):
+                return self.send_error(404)
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(html)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; "
+                             "style-src 'unsafe-inline'; img-src data:; media-src data: blob:; connect-src 'self'")
+            self.end_headers()
+            self.wfile.write(html)
+
+        def do_POST(self):
+            nonlocal count, start
+            if (self.headers.get("Host") != host or self.headers.get("Origin") != origin
+                    or self.path != route or self.headers.get("Content-Type") != "image/jpeg"):
+                return self.send_error(403)
+            if count >= total or self.headers.get("Frame") != str(count):
+                return self.send_error(409)
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                return self.send_error(400)
+            if not 0 < length <= args.width * args.height * 4 + 4096:
+                return self.send_error(413)
+            data = self.rfile.read(length)
+            if len(data) != length or not data.startswith(b"\xff\xd8"):
+                return self.send_error(400)
+            if start is None:
+                start = time.monotonic()
+            try:
+                pipe.write(data)
+            except (OSError, ValueError):
+                return self.send_error(500)
+            count += 1
+            if count % args.fps == 0 or count == total:
+                elapsed = max(0.001, time.monotonic() - start)
+                print(f"{count}/{total}   {count / elapsed:.1f} fps   ETA {elapsed * (total-count) / count:.0f}s",
+                      flush=True)
+            self.send_response(204)
+            self.end_headers()
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        host = f"127.0.0.1:{server.server_port}"
+        origin = "http://" + host
+        thread = threading.Thread(target=server.serve_forever, args=(0.1,), daemon=True)
+        thread.start()
+        try:
+            yield origin + route + ("?capture=1&wide=1" if args.wide else "?capture=1")
+            if count != total:
+                raise RuntimeError(f"Received {count} of {total} frames")
+        finally:
+            server.shutdown()
+            thread.join()
+
+
+# Keep the last upload in flight while WebGL renders the next frame. Only one
+# request is outstanding, so FFmpeg sees strict frame order and bounded memory.
+STREAM = """async (canvas, [start, fps, total]) => {
+    let pending = Promise.resolve();
+    const gl = canvas.getContext("webgl2");
+    for (let i = 0; i < total; i++) {
+        await window.render(start + i / fps);
+        if (gl && gl.isContextLost()) throw Error("WebGL context lost at frame " + i);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.98));
+        if (!blob) throw Error("Could not encode frame " + i);
+        await pending;
+        pending = fetch(location.pathname, {
+            method: "POST", headers: {Frame: String(i)}, body: blob,
+        }).then(response => {
+            if (!response.ok) throw Error("Frame " + i + " upload failed: " + response.status);
+        });
+    }
+    await pending;
+}"""
+
+
+def video(args, load, errors):
     total = round(args.fps * args.duration)
     # Encode to a separate file so a cancelled render cannot spoil the previous movie.
     with tempfile.TemporaryDirectory(dir=args.out.parent) as scratch:
         temp = Path(scratch) / "frames.mp4"
-        cmd = [
-            "ffmpeg", "-nostdin", "-loglevel", "error", "-f", "image2pipe",
-            "-framerate", str(args.fps), "-c:v", "mjpeg", "-i", "pipe:0", "-an",
-            "-vf", "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p",
+        cmd = ["ffmpeg", "-nostdin", "-loglevel", "error", "-f", "image2pipe",
+               "-framerate", str(args.fps), "-c:v", "mjpeg", "-i", "pipe:0"]
+        if args.score:
+            cmd += ["-ss", str(args.start), "-t", f"{total / args.fps:.9f}", "-i", str(SCORE),
+                    "-c:a", "aac", "-b:a", "256k"]
+        else:
+            cmd += ["-an"]
+        filters = "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p"
+        if args.start == 0 and args.duration == LENGTH:
+            filters += ",fade=in:st=0:d=0.12,fade=out:st=31.48:d=0.52"
+        cmd += [
+            "-vf", filters,
             "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-colorspace", "bt709",
             "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", str(temp),
         ]
-        if args.score:
-            sound = PAGE.parent / "sound" / "score.wav"
-            if not sound.is_file() or args.duration != 32:
-                raise ValueError("Use the supplied 32 s score.wav with --duration 32")
-            pos = cmd.index("-an")
-            cmd[pos:pos+1] = ["-i", str(sound), "-c:a", "aac", "-b:a", "256k"]
-            cmd[cmd.index("-vf")+1] += ",fade=in:st=0:d=0.58,fade=out:st=30.65:d=1.32"
-        start = time.monotonic()
         with subprocess.Popen(cmd, stdin=subprocess.PIPE) as encoder:
-            for index in range(total):
-                encoder.stdin.write(frame(index / args.fps))
-                done = index + 1
-                if done % args.fps == 0 or done == total:
-                    elapsed = time.monotonic() - start
-                    print(f"{done}/{total}   {done / elapsed:.1f} fps   ETA {elapsed * (total-done) / done:.0f}s", flush=True)
+            with receiver(args, encoder.stdin, total) as url:
+                canvas = load(url)
+                canvas.evaluate(STREAM, [args.start, args.fps, total])
+                if errors:
+                    raise RuntimeError(errors)
             encoder.stdin.close()
             if encoder.wait() != 0:
                 raise RuntimeError("FFmpeg failed")
@@ -137,19 +246,25 @@ def main():
             except Exception:
                 if channel is None:
                     raise
+        preview = args.samples is not None or args.still is not None
         page = browser.new_page(viewport={"width": args.width, "height": args.height},
-                                device_scale_factor=1, offline=True)
+                                device_scale_factor=1, offline=preview)
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(PAGE.as_uri() + "?capture=1")
-        page.wait_for_function("window.ready === true && typeof window.render === 'function'", timeout=90000)
-        canvas = page.query_selector("canvas#scene")
-        if not canvas:
-            raise RuntimeError("Missing canvas#scene")
-        size = canvas.evaluate("c => [c.width, c.height]")
-        if size != [args.width, args.height]:
-            raise RuntimeError(f"Capture canvas is {size}, expected {[args.width, args.height]}")
-        print(f"Canvas {args.width}x{args.height} ready after {time.monotonic()-started:.1f}s", flush=True)
+
+        def load(url):
+            page.goto(url)
+            if errors:
+                raise RuntimeError(errors)
+            page.wait_for_function("window.ready === true && typeof window.render === 'function'", timeout=90000)
+            canvas = page.query_selector("canvas#scene")
+            if not canvas:
+                raise RuntimeError("Missing canvas#scene")
+            size = canvas.evaluate("c => [c.width, c.height]")
+            if size != [args.width, args.height]:
+                raise RuntimeError(f"Capture canvas is {size}, expected {[args.width, args.height]}")
+            print(f"Canvas {args.width}x{args.height} ready after {time.monotonic()-started:.1f}s", flush=True)
+            return canvas
 
         def frame(t):
             data = canvas.evaluate("""async (c, [t, png]) => {
@@ -161,12 +276,14 @@ def main():
                 raise RuntimeError(f"Frame failed at {t:g}s: {errors}")
             return base64.b64decode(data)
 
+        if preview:
+            canvas = load(PAGE.as_uri() + ("?capture=1&wide=1" if args.wide else "?capture=1"))
         if args.samples is not None:
             contact_sheet(args, frame)
         elif args.still is not None:
             args.out.write_bytes(frame(args.still))
         else:
-            video(args, frame)
+            video(args, load, errors)
         browser.close()
     print(f"Saved {args.out} in {time.monotonic()-started:.1f}s")
 

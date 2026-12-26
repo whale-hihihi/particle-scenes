@@ -2,15 +2,17 @@
 
 一组可以在浏览器里穿行的三维粒子作品。每个场景都有独立的源码和播放入口。
 
-## 01　时空之树 · 穿越火雨
+## 01　时空之树 · 生长与坠焰
 
-[在线体验](https://whale-hihihi.github.io/particle-scenes/scenes/time-tree/)　·　[下载离线网页](https://github.com/whale-hihihi/particle-scenes/releases/download/v1.0.0/time-tree.html)　·　[视频与源码包](https://github.com/whale-hihihi/particle-scenes/releases/tag/v1.0.0)　·　[查看实现](scenes/time-tree/)
+[在线穿梭](https://whale-hihihi.github.io/particle-scenes/scenes/time-tree/)　·　[固定远景](https://whale-hihihi.github.io/particle-scenes/scenes/time-tree/?wide=1)　·　[下载离线网页](https://github.com/whale-hihihi/particle-scenes/releases/download/v1.1.0/time-tree.html)　·　[视频与源码包](https://github.com/whale-hihihi/particle-scenes/releases/tag/v1.1.0)　·　[查看实现](scenes/time-tree/)
 
 [![时空之树的蓝绿色树冠下落着金色的火雨，点击进入实时场景](scenes/time-tree/cover.jpg)](https://whale-hihihi.github.io/particle-scenes/scenes/time-tree/)
 
-158 处枝头同时落下金色火雨。镜头从湖面升起，掠过火星，穿进蓝色树冠，再回到远处看整棵树。全程 32 秒，由 WebGL 2 和 GLSL 实时渲染。
+一棵树从湖面上的微光中长出来。镜头绕过银色枝杈，进入蓝色树冠。第 16 秒，树心爆开，149 处枝头同时落下金色火雨。全程 32 秒，由 WebGL 2 和 GLSL 实时渲染。
 
-**试试看**　拖到第 10 秒暂停，转动视角观察火星与树干的距离。按 `V` 切换穿梭与远景，按 `M` 开启声音。拖动可以环视，滚轮或双指可以缩放。
+**试试看**　拖到第 16 秒，按 `V` 切换到固定远景，用四分之一倍速跟着一簇火星看它离枝、下坠、变暗。按 `M` 开启声音。拖动可以环视，滚轮或双指可以缩放。
+
+上一版 [穿越火雨 · v1.0.0](https://github.com/whale-hihihi/particle-scenes/releases/tag/v1.0.0) 保留了原来的镜头和配乐。
 
 ## 在本地运行
 

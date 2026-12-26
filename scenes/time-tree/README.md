@@ -1,44 +1,46 @@
-# 时空之树 · 穿越火雨
+# 时空之树 · 生长与坠焰
 
-[在线播放](https://whale-hihihi.github.io/particle-scenes/scenes/time-tree/)　·　[下载单文件网页](https://github.com/whale-hihihi/particle-scenes/releases/download/v1.0.0/time-tree.html)　·　[返回作品集](../../README.md)
+[在线穿梭](https://whale-hihihi.github.io/particle-scenes/scenes/time-tree/)　·　[固定远景](https://whale-hihihi.github.io/particle-scenes/scenes/time-tree/?wide=1)　·　[下载离线网页](https://github.com/whale-hihihi/particle-scenes/releases/download/v1.1.0/time-tree.html)　·　[返回作品集](../../README.md)
 
-下载后双击 HTML 文件，点右上角扬声器开启音乐和立体声烟花音效。单个网页包含全部画面和音频，无需联网。浏览器需要支持 WebGL 2。
+下载后用支持 WebGL 2 的浏览器打开 HTML 文件。按 M 开启声音，按 V 切换穿梭与固定远景。按空格暂停后仍可拖动视角，滚轮或双指可以缩放。用 0.25 倍速观察火星的离枝过程。用 R 重播。
 
-![穿越火雨的镜头](storyboard.jpg)
+![镜头顺序](storyboard.jpg)
 
-## 看哪几秒
+## 32 秒的镜头
 
-- **3.91 秒**，整片树冠同时点亮。同一簇火星的速度和寿命有差别，第一束落下后，细小的余火接着落。
-- **8.25 秒**，一簇金色火星从左上方散开，镜头从旁边加速穿过。
-- **9.95–11.7 秒**，右前方的火星向镜头散开，飞近镜头时能看到拖尾和虚焦，随后露出后方的银色树干。
-- **16–20 秒**，轨道在树冠中心交汇，收束成一点。
-- **21.80 秒**，整片树冠再一次同时落火，镜头逐渐拉回全景。
+| 时间 | 动作 |
+|---|---|
+| 0–7.4 秒 | 从一个冷色光点长出盘根、树干和主枝。侧枝从各自的分叉处展开，蓝绿色树冠最后合拢。镜头从正面徐徐推近。 |
+| 7.4–13.7 秒 | 从正面转到侧面，沿弯曲的树干进到树冠中心。 |
+| 13.7–16 秒 | 蓝色光环收束。此前没有焰火声和落火。 |
+| 16–16.25 秒 | 树心爆开，冲击波从枝杈中心扩散。 |
+| 16.25–22.4 秒 | 149 处枝头同时开始落火。镜头后撤，穿过近处的金色火束。 |
+| 22.4–32 秒 | 镜头在远处放缓。火簇接连下坠、冷却、散尽，树形重新露出来。 |
 
-可拖动环视，滚轮或双指缩放。切换「远景」观察火雨的整体节奏，切回「穿梭」恢复运镜。倍速键可切换半速和四分之一速。空格暂停，M 开关声音，R 重播，V 切换镜头，F 全屏，H 隐藏控制条，0 复位。暂停后仍可拖动观察。
+## 怎样让一簇火整体下落
 
-## 实现
+[close.js](src/close.js) 把火簇和碎火星分成两级。每团亮芯先离开枝条，随后在运动途中脱落碎火星。每颗碎火星都从亮芯当时所在的位置出发，继承当时的速度，再加少量散开的速度。原位置只留下很短的点火光和缓慢上升的烟。
 
-- [tree.js](src/tree.js) 构造树、夜景和 158 个落火位置。[particles.js](src/particles.js) 中的 `sinceCue` 让所有枝头共用时间起点，后续各束火星的节奏独立于横坐标。
-- [close.js](src/close.js) 生成六组近景火星。较大的火星沿弧线散开，小火星继承它们的一部分速度，逐渐减速、冷却。绘制拖尾时同时计算粒子运动和相机运动。远景观看时近景特效自动淡出。
-- [stage.js](src/stage.js) 控制镜头的推进、转向、焦距和倾角。动态镜头导出时每帧做四次时间采样。
-- [pulse.js](src/pulse.js) 和 [sky.js](src/sky.js) 分别负责树心轨道和天空、湖面、泛光。[player.js](src/player.js) 负责交互播放。音效和音乐使用 Sound 生成的原创素材，近景突出左右掠过的火星声。
+下落方向采用带二次阻力的运动模型。令向下为正，速度满足 `dv/dt = g (1 − v²/vₜ²)`。初速较小时，重力让火簇逐渐加速，速度接近终端速度 vₜ 后，加速减弱。横向单独计算相对于风的阻力，粒径较小的碎屑更快随风。取十米对应一个场景单位，重力加速度为每秒平方 0.981 个场景单位。这个比例用于调整观感，不能用来估算现场尺度。可参考 [NASA 对空气阻力下落运动的介绍](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/falling-object-with-air-resistance/)。
 
-## 离线构建与导出
+发光上将短暂的金橙色火焰与灼热颗粒分开。火焰发光采用经验色，热辐射用三个可见光波段的近似值，随着温度下降逐渐转成橙红色。余烬亮度和尺寸也随寿命衰减。参见 [ACS 关于焰色与炽热火星的说明](https://axial.acs.org/materials-science/sparking-interest-in-new-firework-colors)。色彩、空气扰动和烟雾按[参考视频](https://www.douyin.com/video/7562416761698635059)调整，未推断真实材料或实测温度。
 
-以下命令均在仓库的 `scenes/time-tree/` 目录执行。修改源码后运行 `python build.py`，脚本会将源码、仓库根目录的 MIT 许可与客户端音轨合成单个 HTML 文件。构建只需要 Python 3。
+## 重新导出
 
-如果需要导出或运行测试，先执行 `python -m pip install -r requirements.txt`。脚本优先使用本机 Chrome 或 Edge，也可通过 `python -m playwright install chromium` 安装 Chromium。导出视频还需将带 libx264 的 FFmpeg 加入 PATH。
+在仓库的 `scenes/time-tree/` 目录执行以下命令。构建只需 Python 3，脚本会把仓库根目录的许可、源文件和 MP3 音轨写入 `index.html`。
+
+视频导出和自动测试需先运行 `python -m pip install -r requirements.txt`。浏览器可使用本机 Chrome、Edge，或通过 `python -m playwright install chromium` 安装 Chromium。导出 MP4 还需要带 libx264 的 FFmpeg。导出期间，脚本在本机回环地址启动临时服务，将画面逐帧交给 FFmpeg。
 
 ```sh
 python build.py
 python render.py --score --out film.mp4
-python render.py --still 10.44 --out poster.png
-python render.py --samples 3.9,4.5,8.32,8.7,10.25,10.5 --sheet preview.jpg
+python render.py --wide --start 16 --duration 16 --width 1280 --height 720 --fps 30 --score --out wide.mp4
+python render.py --still 25.8 --out frame.png
 python test_player.py
 ```
 
-导出默认使用 1920 × 1080、60 帧/秒。带 `--score` 时使用 32 秒的 WAV 混音，移除这个选项即可导出无声视频。网页内嵌 MP3 版本。两份成品音轨均包含本作的原创配乐及音效，可直接用于构建与导出。
+去掉 `--score` 即可导出无声画面。在剪映中将画面、[音乐](sound/music.wav)与[音效](sound/fx.wav)分别放在三条轨道的零秒位置。两条音轨已经混好相对音量，不要重复叠加总混。
 
-## 参考
+## 创作参考
 
-视觉参考为[特昂的快门拍摄的浏阳烟花](https://www.douyin.com/video/7562416761698635059)。[星光圣诞树](https://github.com/scsunchen/particle-xmas-tree) 启发了粒子渲染和相机运动的设计。树形、烟花、运镜、树冠中的星轨和播放器均由本项目的代码生成。
+画面参考了[特昂的快门拍摄的浏阳焰火](https://www.douyin.com/video/7562416761698635059)。[星光圣诞树](https://github.com/scsunchen/particle-xmas-tree) 启发了粒子渲染和分段运镜的设计。配乐与音效由 Sound 生成后重新剪辑、混音。

@@ -46,11 +46,11 @@ function geometry(prog, arr, stride, quads) {
   gl.bindVertexArray(null);
   return { vao, count, prog, quads };
 }
-const rush = geometry(program(closeVS, closeFS), closeData, 12, true);
-const stars = geometry(program(starsVS, sparkFS), points, 12, false);
+
+const stars = geometry(program(starsVS, sparkFS), points, 16, false);
 const heart = geometry(program(heartVS, sparkFS), shards, 8, false);
-const comets = geometry(program(cometVS, sparkFS), coils, 8, false);
-const fire = geometry(program(jetVS, jetFS), jets, 12, true);
+
+const fire = geometry(program(jetVS, jetFS), jets, 16, true);
 const wisps = program(wispVS, wispFS);
 const smoke = geometry(wisps, vapor, 8, true);
 const heads = geometry(wisps, flares, 8, true);
@@ -115,27 +115,25 @@ function resize() {
 }
 // Time, orbit, radius, eye elevation, target height, lateral lead, FOV, camera roll.
 const path = [
-  [0, -0.3, 25.4, 1.8, 4.33, 0.06, 33, 0],
-  [3, -0.16, 23.1, 1.2, 4.33, 0.15, 34, -0.013],
-  [5, 0.01, 21.0, 0.93, 4.26, 0.32, 37, -0.021],
-  [7, 0.33, 14.7, 1.02, 3.96, 0.68, 48, -0.067],
-  [7.92, 0.52, 11.4, 1.68, 3.84, 0.56, 51, -0.061],
-  [8.36, 0.6, 10.08, 2.02, 3.76, 0.32, 52, -0.082],
-  [9.18, 0.8, 7.51, 2.2, 3.01, 0.78, 63, 0.026],
-  [9.71, 0.93, 6.89, 1.94, 3.07, 1.18, 60, 0.048],
-  [10.1, 1.01, 6.28, 1.57, 3.1, 1.12, 58, 0.068],
-  [10.76, 1.18, 4.9, 0.87, 2.64, 0.68, 70, -0.018],
-  [11.48, 1.42, 4.02, 0.61, 2.51, 0.62, 73, -0.033],
-  [13, 1.99, 2.42, 1.28, 3.31, 0.94, 77, 0.121],
-  [15, 2.89, 2.62, 3.56, 5.7, 1.32, 75, 0.062],
-  [16.8, 3.55, 3.75, 6.05, 7.81, 0.68, 77, -0.055],
-  [18.7, 4.16, 5.84, 8.25, 7.53, 0.83, 75, -0.106],
-  [20, 4.56, 7.23, 9.33, 7.23, 0.14, 67, -0.071],
-  [21.4, 4.97, 12.5, 8.5, 5.24, -0.38, 53, 0.026],
-  [23.3, 5.34, 19.8, 5.12, 4.12, -0.37, 40, 0.049],
-  [25.5, 5.63, 22.2, 2.5, 4.25, -0.17, 35, 0.016],
-  [28.4, 5.86, 22.92, 1.41, 4.37, -0.01, 34, 0],
-  [32, tau - 0.3, 25.4, 1.8, 4.33, 0.06, 33, 0],
+  [0, 0.012, 28.75, 1.31, 1.08, 0.04, 29.3, 0],
+  [2, 0.012, 27.1, 1.54, 1.72, 0.04, 29.5, 0],
+  [4.7, 0.012, 24.77, 1.87, 3.55, 0.05, 31.4, 0],
+  [7.4, 0.012, 22.6, 1.89, 4.21, 0.03, 33, 0],
+  [8.6, 0.16, 21.4, 1.54, 4.2, 0.02, 34, -0.02],
+  [10.5, 1.03, 14.2, 0.71, 3.79, 0.7, 43, -0.089],
+  [12.15, 2.03, 6.74, 1.01, 3.17, 0.95, 62, -0.041],
+  [13.75, 2.95, 3.22, 2.24, 3.68, 0.63, 73, 0.065],
+  [15.1, 3.58, 1.86, 3.19, 3.87, 0.37, 77, 0.042],
+  [16.0, 3.85, 1.47, 3.55, 3.89, 0.33, 78, 0.017],
+  [16.63, 4.03, 2.3, 3.18, 3.8, 0.32, 80, -0.023],
+  [17.55, 4.25, 3.82, 2.33, 3.55, 0.03, 78, -0.045],
+  [18.5, 4.48, 5.46, 1.78, 2.84, -0.37, 72, -0.068],
+  [19.65, 4.92, 8.13, 1.58, 3.11, -0.43, 63, 0.064],
+  [20.7, 5.48, 13.91, 1.33, 3.89, -0.29, 48, 0.045],
+  [22.42, 6.03, 21.76, 1.5, 4.05, 0.05, 35, 0.011],
+  [24.5, 6.22, 23.65, 1.63, 4.04, 0.02, 32.4, 0],
+  [28.9, 6.347, 23.44, 1.7, 4.12, 0, 32.3, 0],
+  [32, 6.42, 24.3, 1.8, 4.25, 0, 32.3, 0],
 ];
 function sample(t) {
   let i = 0;
@@ -156,25 +154,15 @@ function sample(t) {
     return mix(v, b[k], u * u * (3 - 2 * u)) + u * (1 - u) * (m1 * (1 - u) - m2 * u);
   });
 }
-let wide = false,
+let wide = new URLSearchParams(location.search).has('wide'),
   orbit = 0,
   pitch = 0,
   zoom = 1;
 function camera(t) {
   let [, theta, r, y, ty, lead, fov, bank] = wide
-    ? [0, 0.01, 22.9, 1.32, 4.37, 0, 33, 0]
+    ? [0, 0.01, 23.5, 1.65, 4.03, 0, 33, 0]
     : sample(t);
   theta += orbit;
-  // Two small swerves, easing back into the continuous climb.
-  if (!wide) {
-    const drift = (time, width) => Math.exp(-(((t - time) / width) ** 2));
-    r +=
-      0.43 * drift(8.17, 0.38) -
-      0.43 * drift(8.94, 0.29) +
-      0.31 * drift(10.05, 0.28) -
-      0.19 * drift(10.63, 0.32);
-    bank += 0.038 * drift(8.63, 0.24) - 0.046 * drift(10.34, 0.21);
-  }
   const adj = Math.max(1, (1.325 * H) / W),
     pull = smooth(6.8, 18, r);
   // Increase the lens angle before backing up on portrait displays to stay within the mountains.
@@ -208,7 +196,7 @@ const full = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 function frameAt(seconds, weight) {
   let t = ((seconds % 32) + 32) % 32;
   const cam = camera(t),
-    strength = 0.91 * (1 - 0.35 * smooth(9, 13, t) * (1 - smooth(15, 18, t)));
+    strength = 0.9 * (1 - 0.41 * smooth(10, 14, t) * (1 - smooth(16.5, 19.85, t)));
   function use({ p, u }) {
     gl.useProgram(p);
     gl.uniform1f(u.t, t);
@@ -234,22 +222,18 @@ function frameAt(seconds, weight) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE);
   draw(stars);
-  draw(comets);
-  if (t > 15 && t < 23) draw(heart);
-  if (t > 2.05 && t < 31.9) {
-    draw(smoke, 1);
-    draw(fire);
-    draw(heads);
-  }
-  if (t > 7.8 && t < 12.95) {
-    const past = camera(t - 0.014),
-      u = use(rush.prog);
+  if (t < 3.99 || (t > 12.13 && t < 18.5)) draw(heart);
+  if (t >= 16.25) {
+    const past = camera(t - 0.012),
+      u = use(fire.prog);
     gl.uniform3fv(u.prevEye, past.eye);
     gl.uniform3fv(u.prevSide, past.side);
     gl.uniform3fv(u.prevUp, past.up);
     gl.uniform3fv(u.prevFront, past.front);
     gl.uniform1f(u.prevFocal, past.focal);
-    draw(rush);
+    draw(smoke, 1);
+    draw(fire);
+    draw(heads);
   }
   gl.disable(gl.BLEND);
   gl.bindVertexArray(null);
@@ -280,8 +264,8 @@ function frameAt(seconds, weight) {
 // Temporal supersampling for the steepest passes. Average in the display space
 // to keep the individual cores of fast-moving lights visible.
 function render(seconds) {
-  const n = capture && seconds > 6.2 && seconds < 22.6 ? 4 : 1;
-  for (let i = 0; i < n; i++) frameAt(seconds + ((i - (n - 1) / 2) * 0.01) / n, 1 / (i + 1));
+  const n = capture && seconds > 9.1 && seconds < 22.2 ? 4 : 1;
+  for (let i = 0; i < n; i++) frameAt(seconds + ((i - (n - 1) / 2) * 0.007) / n, 1 / (i + 1));
 }
 resize();
 window.render = render;

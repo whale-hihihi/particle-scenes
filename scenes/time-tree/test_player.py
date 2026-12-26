@@ -20,8 +20,12 @@ with sync_playwright() as p:
         page=browser.new_page(viewport={'width':w,'height':h},device_scale_factor=2 if mobile else 1,is_mobile=mobile,has_touch=mobile,offline=True)
         page.on('pageerror',lambda msg: errors.append(str(msg)))
         page.on('request',lambda r:errors.append(r.url[:70]) if r.url.startswith('http') else None)
-        page.goto(url)
+        # Test the fixed-camera deep link as well as the default fly-through.
+        start_wide = h > w
+        page.goto(url + ('?wide=1' if start_wide else ''))
         page.wait_for_function('window.ready === true',timeout=30000)
+        page.wait_for_function("document.querySelector('#far').hasAttribute('aria-pressed')")
+        assert page.get_attribute('#far', 'aria-pressed') == str(start_wide).lower()
         page.wait_for_function('parseFloat(document.querySelector("#scrub").value)>.18',timeout=6000)
         if mobile:
             # Users tap to reveal auto-hidden controls.
@@ -44,6 +48,7 @@ with sync_playwright() as p:
         page.wait_for_function('document.querySelector("#clock b").textContent==="00:26"')
         page.screenshot(type="jpeg",quality=94,path=out/f'wide-{w}.jpg',scale='css')
         page.click('#flight')
+        assert page.get_attribute('#flight','aria-pressed')=='true'
         page.click('#music')
         page.click('#speed')
         page.click('#play')
@@ -54,5 +59,17 @@ with sync_playwright() as p:
         print(w, 'window, stage, controls',page.evaluate("""()=>[innerWidth,innerHeight,document.querySelector('#scene').width,document.querySelector('#scene').height,document.querySelector('.nav').scrollWidth,document.querySelector('.nav').clientWidth]"""),'errors',errors,flush=True)
         assert not errors
         page.close()
+    # Capture mode has no playback clock. Seeking back to a given time must
+    # reproduce the same rendered frame, including the seeded falling sparks.
+    page=browser.new_page(viewport={'width':960,'height':540},offline=True)
+    page.goto(url+'?capture=1&wide=1')
+    page.wait_for_function('window.ready === true',timeout=30000)
+    assert page.evaluate("""() => {
+        const canvas = document.querySelector('#scene');
+        const at = t => {window.render(t); return canvas.toDataURL()};
+        const before = at(15.8), falling = at(17.7);
+        return before !== falling && at(18.3) !== falling && at(17.7) === falling;
+    }""")
+    page.close()
     browser.close()
 print("All checks passed", out)

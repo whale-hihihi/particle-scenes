@@ -32,11 +32,11 @@ const points = [],
   jets = [],
   vapor = [],
   flares = [],
-  coils = [];
-function star(p, kind, c, size, power, phase = rand(), u = 0) {
-  points.push(...p, kind, ...c, size, power, phase, u, rand());
+  branches = [];
+function star(p, kind, c, size, power, phase = rand(), u = 0, birth = 0) {
+  points.push(...p, kind, ...c, size, power, phase, u, rand(), birth, 0, 0, 0);
 }
-const blue = [0.04, 0.4, 1],
+const blue = [0.018, 0.45, 1],
   aqua = [0.004, 0.98, 0.88],
   mist = [0.49, 0.79, 1],
   lilac = [0.62, 0.48, 1],
@@ -47,15 +47,15 @@ function blend(a, b, t) {
 function bend([x, y, z]) {
   let m = smooth(0, 3.7, y);
   return [
-    x - 0.87 * m + 0.47 * sin(1.05 * y),
-    y + (0.108 * x - 0.032 * z) * m,
-    z + 0.17 * cos(1.2 * y),
+    x - 0.42 * m + 0.36 * sin(1.13 * y),
+    y + (0.131 * x - 0.014 * z) * m,
+    z + 0.13 * cos(1.2 * y),
   ];
 }
 const spray = (r) => [gauss() * r, gauss() * r, gauss() * r];
 
 // A few luminous ridges, close-set hairlines and a regular procession of brighter beads.
-function filament(curve, length, thickness, tone, k, energy) {
+function filament(curve, length, thickness, tone, k, energy, start, span) {
   const n = Math.ceil(length * 32);
   let phase = rand(),
     f = range(2, 6);
@@ -66,9 +66,19 @@ function filament(curve, length, thickness, tone, k, energy) {
     let d = thickness * (0.26 + 0.74 * (1 - u));
     let pt = add(p, [d * sin(a), d * 0.28 * cos(a * 0.64), d * cos(a)]);
     const power = energy * (0.92 + 0.13 * sin(u * 20 + phase * tau));
-    star(bend(pt), k, tone, 0.01, power * 0.18, phase, u);
+    const born = start + span * u;
+    star(bend(pt), k, tone, 0.01, power * 0.19, phase, u, born);
     if (j % 4 === 0)
-      star(bend(pt), k, blend(tone, ivory, 0.24), range(0.024, 0.037), power * 1.7, rand(), u);
+      star(
+        bend(pt),
+        k,
+        blend(tone, ivory, 0.24),
+        range(0.024, 0.037),
+        power * 1.7,
+        rand(),
+        u,
+        born,
+      );
     if (rand() < 0.48)
       star(
         bend(add(pt, spray(d * 0.65 + 0.07))),
@@ -78,15 +88,16 @@ function filament(curve, length, thickness, tone, k, energy) {
         power * 0.46,
         rand(),
         u,
+        born,
       );
   }
 }
 function tree() {
   for (let i = 0; i < 54; i++) {
     let a = i * 2.39996,
-      r = range(0.49, 1.1),
-      l = range(1.9, 3.95),
-      twist = range(1.2, 2.45);
+      r = range(0.56, 1.15),
+      l = range(2.28, 3.56),
+      twist = range(1.7, 2.9);
     let col = blend(mist, lilac, rand() * 0.62);
     const fn = (t) => {
       let h = pow(1 - t, 1.9);
@@ -96,12 +107,30 @@ function tree() {
         0.36 - 0.9 * pow(1 - t, 0.68) + 0.09 * sin(a + 7 * t),
       );
     };
-    filament(fn, 6, 0.033, col, 2, range(0.28, 0.64));
+    filament(
+      (t) => fn(1 - t),
+      7,
+      0.033,
+      col,
+      2,
+      range(0.28, 0.54),
+      0.1 + 0.25 * rand(),
+      1.0 + rand() * 0.81,
+    );
     let b = fn(1),
       end = polar(a + 0.76, range(0.66, 1.36), 3.08 + range(-0.38, 0.65));
     const trunk = (t) =>
       bez(b, polar(a + 0.58, r * 0.75, 1.14), polar(a + 0.95, 0.69, 2.35), end, t);
-    filament(trunk, 3.45, 0.1, col, 1, range(0.27, 0.66));
+    filament(
+      trunk,
+      3.45,
+      0.1,
+      col,
+      1,
+      range(0.27, 0.66),
+      0.48 + rand() * 0.3,
+      1.95 + 0.41 * rand(),
+    );
   }
   // Extended streams tracing the swirl below the floating trunk.
   for (let i = 0; i < 17; i++) {
@@ -118,6 +147,7 @@ function tree() {
         (0.04 + 0.48 * rand()) * (1 - t),
         rand(),
         1 - t,
+        0.3 + t * 1.55,
       );
     }
   }
@@ -136,9 +166,12 @@ function tree() {
         bez(p0, p1, p2, p3, t),
         scale([0.08 * sin(17 * t + a), 0.1 * cos(12 * t + a), 0.12 * cos(t * 14 + a)], sin(t * pi)),
       );
+    const startTime = 1.36 + 0.53 * rand(),
+      span = 2.43 + rand() * 1.33 + 0.18 * tier;
+    if (tier === 0) branches.push(branch);
     let col = blend(mist, i % 3 === 0 ? lilac : aqua, range(0.06, 0.36));
     for (let j = 0; j < (i < 17 ? 5 : 3); j++)
-      filament(branch, rad + 2, 0.26, col, 1, j === 0 ? 0.8 : 0.23);
+      filament(branch, rad + 2, 0.26, col, 1, j === 0 ? 0.72 : 0.19, startTime, span);
     for (let j = 0; j < 10; j++) {
       let s = range(0.27, 0.88),
         side = j % 2 === 0 ? 1 : -1,
@@ -153,6 +186,9 @@ function tree() {
       let mid = lerp3(start, end, 0.62);
       mid = add(mid, polar(a + side * 1.3, 0.54, range(-0.5, 0.35)));
       const twig = (t) => bez(start, branch(s + 0.145), mid, end, t);
+      const nodal = startTime + span * s,
+        lengthT = 0.82 + rand() * 1.04;
+      if (tier === 0) branches.push(twig);
       filament(
         twig,
         Math.hypot(...sub(start, end)),
@@ -160,6 +196,8 @@ function tree() {
         blend(col, blue, 0.53),
         1,
         range(0.21, 0.5),
+        nodal,
+        lengthT,
       );
       for (let m = 0; m < 3; m++) {
         let u0 = range(0.4, 0.9),
@@ -177,6 +215,7 @@ function tree() {
             range(0.11, 0.45),
             rand(),
             u,
+            nodal + u0 * lengthT + 0.16 + u * 0.74,
           );
         }
       }
@@ -198,12 +237,17 @@ function tree() {
       3.78 + 5.96 * h * v + 0.38 * sin(theta * 5 + r * 2) * r + 0.21 * cos(theta * 13) * r,
     );
     let tone = blend(blue, aqua, 0.88 - 0.82 * h * v + gauss() * 0.43);
-    let sz = range(0.17, 0.7),
-      density = range(0.44, 1.13);
+    let sz = range(0.2, 0.62),
+      density = range(0.54, 1.04);
+    let leafTime =
+      3.12 +
+      Math.hypot(p[0], p[1] - 2.75, p[2]) * 0.338 +
+      range(-0.17, 0.69) +
+      0.22 * sin(theta * 4);
     for (let j = 0; j < 110; j++) {
       let pt = add(p, spray(sz * (j < 65 ? 1 : 1.95)));
       if (pt[1] < 3.51 - 0.2 * sin(theta * 4)) continue;
-      let hero = j % 6 === 0,
+      let hero = j % 5 === 0,
         c =
           rand() < 0.072
             ? blend(lilac, mist, rand())
@@ -212,50 +256,11 @@ function tree() {
         bend(pt),
         0,
         c,
-        hero ? range(0.024, 0.048) : range(0.009, 0.022),
+        hero ? range(0.021, 0.043) : range(0.009, 0.022),
         density * (hero ? range(0.65, 1.95) : range(0.07, 0.41)),
         rand(),
         v,
-      );
-    }
-  }
-}
-// Stable points of ignition, real three-dimensional parabolic spark trails.
-function showers() {
-  for (let i = 0; i < 158; i++) {
-    let a = i * 2.39996,
-      r = i < 88 ? range(6.56, 8.38) : range(2.5, 6.86);
-    r *= 1 + 0.057 * sin(7 * a + 0.8) + 0.033 * cos(3 * a);
-    const p = bend(
-      polar(a, r, 3.51 + 0.22 * sin(a * 5) + range(-0.45, 0.45) + 0.33 * (1 - r / 8.4)),
-    );
-    let phase = rand(),
-      scatter = phase * phase,
-      drift = range(-0.3, 0.3);
-    let intensity = range(0.61, 1.23),
-      run = range(0.66, 1.28),
-      breeze = polar(a, range(0.04, 0.54), 0);
-    flares.push(...p, phase, scatter, intensity, r, a);
-    vapor.push(...p, phase, scatter, intensity, r, a);
-    for (let j = 0; j < 620; j++) {
-      let big = j % 7 === 0,
-        glitter = j % 11 === 0;
-      let spread = glitter ? 0.75 : big ? 0.24 : 0.4;
-      let vx = gauss() * spread + drift + breeze[0],
-        vz = gauss() * spread + breeze[2];
-      let vy = range(0.18, 2.47) * (big ? 1.26 : 1);
-      let life = (glitter ? range(0.83, 1.46) : range(0.32, 1.18)) * run;
-      jets.push(
-        ...p,
-        phase,
-        vx,
-        vy,
-        vz,
-        life,
-        scatter,
-        rand(),
-        intensity * range(0.28, 1.38),
-        glitter ? 2 : big ? 1 : 0,
+        leafTime + rand() * 0.57,
       );
     }
   }
@@ -301,10 +306,5 @@ function heavens() {
     }
   }
 }
-// A guiding light traverses the root vortex and then runs up through the branches.
-for (let k = 0; k < 4; k++)
-  for (let j = 0; j < 3900; j++)
-    coils.push(j / 3900, k, gauss(), gauss(), rand(), rand(), rand(), rand());
 tree();
-showers();
 heavens();

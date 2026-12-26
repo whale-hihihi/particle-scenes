@@ -30,16 +30,16 @@ void main(){
  vec3 top=vec3(.00048,.00124,.00452);
  vec3 col=top+vec3(.005,.006,.016)*pow(1.-abs(h),3.);
  float galaxy=hump((d.y+.39*d.x-.09+.2*n)*3.17)*smoothstep(.19,.91,.65*n+.35*l);
- col+=galaxy*mix(vec3(.006,.011,.044),vec3(.014,.009,.033),n);
+ col+=galaxy*(.72-.54*smoothstep(16.,21.,t))*mix(vec3(.006,.011,.044),vec3(.014,.009,.033),n);
  vec3 tree=vec3(0.,4.2,0.)-eye;
  float delta=max(0.,dot(d,tree));
  vec3 nearest=eye+d*delta;
  float core=exp(-dot(nearest.xz,nearest.xz)*.018-sq((nearest.y-5.1)*.245));
- float flash=hump((t-20.08)*3.87);
- col+=core*vec3(.006,.03,.09)*(.65+1.2*flash)*(.14+n*l);
+ float flash=hump((t-16.06)*6.87);
+ col+=core*vec3(.006,.03,.09)*(.65+1.2*flash)*(.14+n*l)*smoothstep(.22,6.,t);
  float nearFire=exp(-dot(nearest.xz,nearest.xz)*.009-sq((nearest.y-2.35)*.39));
  float flame=ignition(t,.45);
- col+=nearFire*vec3(.038,.009,.008)*flame*(.21+n*l);
+ col+=nearFire*vec3(.041,.008,.006)*flame*(.21+n*l);
  // A far-off lakeshore, with several layers of haze between the slopes.
  float depth=52.-dot(eye.xz,dir);
  if(h<.17){
@@ -66,12 +66,15 @@ void main(){
       col+=vec3(.007,.016,.036)*hump(dist*.11)*pow(noise(vec2(p.x*.015,p.z*.62+t*.01)),4.);
     }
  }
- vec3 focus=vec3(-.56,8.18,0.)-eye;
- float fireball=exp(-sq((t-19.98)*3.48))*smoothstep(.0,.1,dot(focus,d));
+ vec3 focus=vec3(-.43,3.87,0.)-eye;
+ float fireball=smoothstep(15.995,16.033,t)*exp(-max(0.,t-16.064)*6.7)*smoothstep(.0,.1,dot(focus,d));
  float rho=length(cross(d,focus));
  col+=vec3(1.,.46,.12)*fireball*(1.12*exp(-rho*1.55)+4.6*exp(-rho*11.)+.024);
  vec3 occ=focus-d*dot(d,focus);
  col+=vec3(1.,.62,.25)*fireball*exp(-24.*abs(dot(occ,up))-1.18*rho)*.56;
+ vec3 rootRay=vec3(0.,0.,.15)-eye;
+ float dSeed=length(cross(rootRay,d));
+ col+=vec3(.16,.56,1.)*exp(-t*1.25)*smoothstep(0.,.16,t)*(2.*exp(-6.*dSeed)+.35*exp(-70.*abs(dot(rootRay-d*dot(rootRay,d),up))-1.53*dSeed));
  col+=vec3(.065,.135,.168)*flash*.09;
  frag=vec4(col,1.);
 }
