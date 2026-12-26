@@ -22,7 +22,8 @@
     section { padding:5% 6vw; width:max-content; max-width:88%; }
     h2 { margin:12px 0; font:400 clamp(40px,5vw,82px)/1.35 "Songti SC",SimSun,serif; letter-spacing:.08em; }
     p { color:#c2c9d7; margin:0 0 36px; font-size:14px; letter-spacing:.08em; }
-    nav { justify-content:flex-start; font-size:14px; }
+    nav { justify-content:flex-start; flex-wrap:wrap; font-size:14px; }
+    nav a { white-space:nowrap; }
     nav a:first-child { background:#fde7be; color:#131323; padding:11px 24px; border-radius:32px; font-weight:600; }
     a:hover { color:#ffd598; }
     nav a:first-child:hover { background:#fff6e9; }
@@ -33,6 +34,10 @@
       article::before {background:linear-gradient(#060912,transparent 12vw 52vw,#060912 70vw);}
       section {padding-top:0}
       p {margin-bottom:24px} footer {font-size:11px}
+    }
+    @media(max-width:375px) {
+      nav { gap:14px; font-size:13px; }
+      nav a:first-child { padding:10px 14px; }
     }
   </style>
 </head>
