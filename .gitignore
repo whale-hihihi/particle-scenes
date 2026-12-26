@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+qa/
+*.dat
+*.mp4
+*.zip
+scenes/time-tree/sound/sources/
+scenes/time-tree/frame.png
+scenes/time-tree/preview.jpg

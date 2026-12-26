@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#060912">
+  <title>粒子光影集 · Particle Scenes</title>
+  <style>
+    :root { color-scheme: dark; background: #060912; color: #fff5e2; font: 15px/1.7 system-ui, sans-serif; }
+    body { margin: auto; max-width: 1680px; }
+    a { text-decoration:none; color:inherit; }
+    header,footer,nav { display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    header,footer { padding:clamp(18px,4vh,48px) 6vw; }
+    header a,footer { color:#b5bdcd; font-size:13px; }
+    h1 { font: 22px serif; letter-spacing:.14em; margin:0; }
+    small { font: 11px Georgia,serif; text-transform:uppercase; letter-spacing:.22em; color:#e4bb79; }
+    h1 small { margin-left:1em; }
+    article { display:grid; isolation:isolate; position:relative; min-height: min(68vw, 78vh); align-items:center; overflow:hidden; }
+    article img { width:83%; z-index:-2; position:absolute; right:-6%; top:50%; transform:translateY(-50%); }
+    article::before { position:absolute; inset:0; content:""; z-index:-1;
+      background:linear-gradient(90deg,#060912 21%,transparent 53%),linear-gradient(#060912,transparent 17% 83%,#060912); }
+    section { padding:5% 6vw; width:max-content; max-width:88%; }
+    h2 { margin:12px 0; font:400 clamp(40px,5vw,82px)/1.35 "Songti SC",SimSun,serif; letter-spacing:.08em; }
+    p { color:#c2c9d7; margin:0 0 36px; font-size:14px; letter-spacing:.08em; }
+    nav { justify-content:flex-start; font-size:14px; }
+    nav a:first-child { background:#fde7be; color:#131323; padding:11px 24px; border-radius:32px; font-weight:600; }
+    a:hover { color:#ffd598; }
+    nav a:first-child:hover { background:#fff6e9; }
+    @media(max-width:760px) {
+      h1 { font-size:19px; } h1 small {display:none}
+      article {min-height:auto; padding-top:68vw;}
+      article img {width:123%; right:-11.5%; top:0; transform:none;}
+      article::before {background:linear-gradient(#060912,transparent 12vw 52vw,#060912 70vw);}
+      section {padding-top:0}
+      p {margin-bottom:24px} footer {font-size:11px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>粒子光影集<small>Particle Scenes</small></h1>
+    <a href="https://github.com/whale-hihihi/particle-scenes">GitHub ↗</a>
+  </header>
+  <main>
+    <!-- Add one article per scene. -->
+    <article>
+      <img src="scenes/time-tree/cover.jpg" width="1440" style="height:auto" alt="深蓝色的树冠与倾泻而下的金色焰火">
+      <section>
+        <small>01　/　Tree of Time</small>
+        <h2>时空之树</h2>
+        <p>穿过浏阳夜空的金色火雨　·　32 秒</p>
+        <nav>
+          <a href="scenes/time-tree/index.html">进入作品　→</a>
+          <a href="https://github.com/whale-hihihi/particle-scenes/tree/main/scenes/time-tree">查看源码 ↗</a>
+        </nav>
+      </section>
+    </article>
+  </main>
+  <footer>
+    <span>© 2026 whale-hihihi</span>
+    <a href="https://github.com/whale-hihihi/particle-scenes/releases">离线下载 ↓</a>
+  </footer>
+</body>
+</html>
