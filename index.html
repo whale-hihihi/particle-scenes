@@ -1,70 +1,243 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#060912">
-  <title>粒子光影集 · Particle Scenes</title>
-  <style>
-    :root { color-scheme: dark; background: #060912; color: #fff5e2; font: 15px/1.7 system-ui, sans-serif; }
-    body { margin: auto; max-width: 1680px; }
-    a { text-decoration:none; color:inherit; }
-    header,footer,nav { display:flex; align-items:center; justify-content:space-between; gap:24px; }
-    header,footer { padding:clamp(18px,4vh,48px) 6vw; }
-    header a,footer { color:#b5bdcd; font-size:13px; }
-    h1 { font: 22px serif; letter-spacing:.14em; margin:0; }
-    small { font: 11px Georgia,serif; text-transform:uppercase; letter-spacing:.22em; color:#e4bb79; }
-    h1 small { margin-left:1em; }
-    article { display:grid; isolation:isolate; position:relative; min-height: min(68vw, 78vh); align-items:center; overflow:hidden; }
-    article img { width:83%; z-index:-2; position:absolute; right:-6%; top:50%; transform:translateY(-50%); }
-    article::before { position:absolute; inset:0; content:""; z-index:-1;
-      background:linear-gradient(90deg,#060912 21%,transparent 53%),linear-gradient(#060912,transparent 17% 83%,#060912); }
-    section { padding:5% 6vw; width:max-content; max-width:88%; }
-    h2 { margin:12px 0; font:400 clamp(40px,5vw,82px)/1.35 "Songti SC",SimSun,serif; letter-spacing:.08em; }
-    p { color:#c2c9d7; margin:0 0 36px; font-size:14px; letter-spacing:.08em; }
-    nav { justify-content:flex-start; flex-wrap:wrap; font-size:14px; }
-    nav a { white-space:nowrap; }
-    nav a:first-child { background:#fde7be; color:#131323; padding:11px 24px; border-radius:32px; font-weight:600; }
-    a:hover { color:#ffd598; }
-    nav a:first-child:hover { background:#fff6e9; }
-    @media(max-width:760px) {
-      h1 { font-size:19px; } h1 small {display:none}
-      article {min-height:auto; padding-top:68vw;}
-      article img {width:123%; right:-11.5%; top:0; transform:none;}
-      article::before {background:linear-gradient(#060912,transparent 12vw 52vw,#060912 70vw);}
-      section {padding-top:0}
-      p {margin-bottom:24px} footer {font-size:11px}
-    }
-    @media(max-width:375px) {
-      nav { gap:14px; font-size:13px; }
-      nav a:first-child { padding:10px 14px; }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>粒子光影集<small>Particle Scenes</small></h1>
-    <a href="https://github.com/whale-hihihi/particle-scenes">GitHub ↗</a>
-  </header>
-  <main>
-    <!-- Add one article per scene. -->
-    <article>
-      <img src="scenes/time-tree/cover.jpg" width="1440" style="height:auto" alt="深蓝色的树冠与倾泻而下的金色焰火">
-      <section>
-        <small>01　/　Tree of Time</small>
-        <h2>时空之树</h2>
-        <p>生长与坠焰　·　浏阳烟花　·　32 秒</p>
-        <nav>
-          <a href="scenes/time-tree/index.html">进入作品　→</a>
-          <a href="scenes/time-tree/index.html?wide=1">固定远景</a>
-          <a href="https://github.com/whale-hihihi/particle-scenes/tree/main/scenes/time-tree">查看源码 ↗</a>
-        </nav>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>粒子光影集 · 浏阳烟花十景</title>
+    <meta name="theme-color" content="#070910" />
+    <meta
+      name="description"
+      content="从世界之树到万马奔腾，十场浏阳烟花的交互式三维动画。跟随镜头穿过火雨，或在任意一刻停下，自由环看。"
+    />
+    <meta property="og:title" content="粒子光影集 · 浏阳烟花十景" />
+    <meta
+      property="og:description"
+      content="十部可以走进画面的烟花短片，由 whale 用 WebGL 2 创作。"
+    />
+    <meta
+      property="og:image"
+      content="https://whale-hihihi.github.io/particle-scenes/scenes/liuyang/covers/01.jpg"
+    />
+    <link rel="icon" href="gallery/bloom.svg" />
+    <link rel="stylesheet" href="gallery/style.css" />
+    <script src="gallery/scenes.js" defer></script>
+    <script src="gallery/app.js" defer></script>
+  </head>
+  <body>
+    <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="play" viewBox="0 0 24 24">
+        <path
+          stroke="none"
+          fill="currentColor"
+          d="M6 4a1 1 0 0 1 1.5-.85l13 8a1 1 0 0 1 0 1.7l-13 8A1 1 0 0 1 6 20Z"
+        />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3" d="M8 5v14M16 5v14" /></symbol>
+      <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" /></symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+      </symbol>
+      <symbol id="grid" viewBox="0 0 24 24">
+        <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />
+      </symbol>
+      <symbol id="list" viewBox="0 0 24 24">
+        <path d="M4 5h1m4 0h12M4 12h1m4 0h12M4 19h1m4 0h12" />
+      </symbol>
+      <symbol id="git" viewBox="0 0 24 24">
+        <path
+          fill="currentColor"
+          stroke="none"
+          d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.2c-3.24.7-3.91-1.36-3.91-1.36-.53-1.34-1.3-1.7-1.3-1.7-1.04-.72.08-.7.08-.7 1.16.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.57-.29-5.28-1.29-5.28-5.74 0-1.27.45-2.3 1.19-3.12-.12-.3-.51-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11.1 11.1 0 0 1 5.8 0c2.22-1.5 3.2-1.19 3.2-1.19.62 1.6.23 2.78.11 3.08.74.82 1.19 1.85 1.19 3.12 0 4.46-2.72 5.45-5.3 5.73.42.36.79 1.06.79 2.15v3.21c0 .31.2.67.8.56A11.6 11.6 0 0 0 12 .7Z"
+        />
+      </symbol>
+    </svg>
+    <header class="bar edge">
+      <a class="wordmark" href="./index.html"
+        ><img src="gallery/bloom.svg" width="42" height="42" alt="" /><span
+          >粒子光影集<small>PARTICLE SCENES</small></span
+        ></a
+      >
+      <nav aria-label="主导航">
+        <a href="#collection" class="selected">作品展厅</a>
+        <button data-dialog="notes">创作手记</button>
+        <button data-dialog="downloads" class="download">
+          <svg><use href="#download" /></svg>下载
+        </button>
+        <a
+          class="github"
+          href="https://github.com/whale-hihihi/particle-scenes"
+          target="_blank"
+          rel="noopener"
+          aria-label="GitHub 仓库"
+          ><svg><use href="#git" /></svg><span>GitHub</span
+          ><svg class="out"><use href="#external" /></svg
+        ></a>
+      </nav>
+    </header>
+    <main>
+      <section class="feature edge" aria-label="精选作品" aria-roledescription="轮播图">
+        <div class="sky" aria-hidden="true">
+          <div class="visual">
+            <img id="cover" src="scenes/liuyang/covers/01.jpg" alt="" fetchpriority="high" /><video
+              id="preview"
+              muted
+              playsinline
+              preload="none"
+              disablepictureinpicture
+            ></video>
+          </div>
+          <canvas id="dust"></canvas>
+        </div>
+        <div class="copy">
+          <div class="kicker"><span class="spark"></span>浏阳烟花十景</div>
+          <div class="story" aria-live="polite" aria-atomic="true">
+            <h1 id="title">世界之树</h1>
+            <p id="caption">湖心的一点微光，长成一棵树。<br />走到树下，等一场金色的雨。</p>
+          </div>
+          <div class="actions">
+            <a class="enter" href="scenes/time-tree/index.html"
+              ><svg><use href="#play" /></svg>进入场景</a
+            >
+            <button class="trailer" data-dialog="trailer">
+              <svg><use href="#play" /></svg>先导片<time>00:24</time>
+            </button>
+          </div>
+        </div>
+        <div class="pager">
+          <button class="motion" aria-label="暂停动态预览">
+            <svg><use href="#pause" /></svg>
+          </button>
+          <div class="position">
+            <b>01</b><span><i></i></span>10
+          </div>
+          <button class="circle prev" data-step="-1" aria-label="上一景">
+            <svg><use href="#arrow" /></svg>
+          </button>
+          <button class="circle" data-step="1" aria-label="下一景">
+            <svg><use href="#arrow" /></svg>
+          </button>
+        </div>
       </section>
-    </article>
-  </main>
-  <footer>
-    <span>© 2026 whale-hihihi</span>
-    <a href="https://github.com/whale-hihihi/particle-scenes/releases">离线下载 ↓</a>
-  </footer>
-</body>
+      <section id="collection" class="edge" aria-labelledby="heading">
+        <div class="row">
+          <h2 id="heading">全部作品</h2>
+          <span class="count">10 部 · 04:16</span>
+          <div class="rule"></div>
+          <div class="layout" role="group" aria-label="展厅布局">
+            <button data-layout="grid" title="画廊" aria-label="画廊" aria-pressed="true">
+              <svg><use href="#grid" /></svg>
+            </button>
+            <button data-layout="list" title="列表" aria-label="列表" aria-pressed="false">
+              <svg><use href="#list" /></svg>
+            </button>
+          </div>
+        </div>
+        <ol class="tiles"></ol>
+        <noscript
+          ><a href="scenes/liuyang/十景.jpg">查看十景海报</a>。互动场景需要 JavaScript 和 WebGL
+          2。</noscript
+        >
+      </section>
+    </main>
+    <footer class="edge">
+      <span>© 2026 whale</span
+      ><button data-dialog="support">
+        在抖音关注我 <svg><use href="#external" /></svg>
+      </button>
+      <a href="https://github.com/whale-hihihi/particle-scenes/blob/main/LICENSE">MIT License</a>
+    </footer>
+    <dialog id="notes" class="panel" aria-labelledby="notes-title">
+      <button class="circle dismiss" aria-label="关闭">
+        <svg><use href="#close" /></svg>
+      </button>
+      <div class="kicker">浏阳烟花十景</div>
+      <h2 id="notes-title">创作手记</h2>
+      <p>看浏阳烟花的录像时，我一直想，站在那棵树底下，抬头会看见什么？</p>
+      <p>
+        《世界之树》里，最难调的是火星离开枝头的那一瞬。亮头离开树枝，一边往下走，一边抖落小火星。把镜头放进树冠里，才看清有些火星还悬在原地，另一些已经从身旁擦过去了。
+      </p>
+      <p>
+        后来又有了鲸鱼、红帆船和月亮。十景取自不同场次的演出，镜头可以去到观众席上看不到的地方。
+      </p>
+      <p class="help">拖动画面环视，滚轮或双指缩放。按空格暂停，按 M 开声，按 V 切换机位。</p>
+      <a
+        class="more"
+        href="https://github.com/whale-hihihi/particle-scenes/blob/main/scenes/liuyang/REFERENCES.md"
+        target="_blank"
+        rel="noopener"
+        >查看实拍参考与创作取舍 <svg><use href="#external" /></svg
+      ></a>
+    </dialog>
+    <dialog id="downloads" class="panel" aria-labelledby="download-title">
+      <button class="circle dismiss" aria-label="关闭">
+        <svg><use href="#close" /></svg>
+      </button>
+      <div class="kicker">Particle Scenes · v2.0</div>
+      <h2 id="download-title">下载作品</h2>
+      <div class="resources">
+        <a
+          href="https://github.com/whale-hihihi/particle-scenes/releases/download/v2.0.0/liuyang-films.zip"
+          ><span>高清成片与离线展厅<small>10 部 MP4 · 1080p60 · 767 MB</small></span
+          ><svg><use href="#download" /></svg
+        ></a>
+        <a
+          href="https://github.com/whale-hihihi/particle-scenes/releases/download/v2.0.0/particle-scenes-web.zip"
+          ><span>离线互动版<small>含十部独立网页与配乐</small></span
+          ><svg><use href="#download" /></svg
+        ></a>
+        <a href="https://github.com/whale-hihihi/particle-scenes/archive/refs/tags/v2.0.0.zip"
+          ><span>完整源代码<small>WebGL 2 · GLSL · Python</small></span
+          ><svg><use href="#download" /></svg
+        ></a>
+      </div>
+      <p>解压后打开 index.html 即可浏览。互动版需要浏览器支持 WebGL 2。</p>
+    </dialog>
+    <dialog id="support" class="panel" aria-labelledby="support-title">
+      <button class="circle dismiss" aria-label="关闭">
+        <svg><use href="#close" /></svg>
+      </button>
+      <h2 id="support-title">在抖音关注 whale</h2>
+      <a href="gallery/douyin.jpg" target="_blank" rel="noopener"
+        ><img src="gallery/douyin.jpg" alt="whale 的抖音码，点击查看原图"
+      /></a>
+      <p>用抖音扫一扫，或搜索 <strong>whale1374679034</strong></p>
+    </dialog>
+    <dialog id="trailer" aria-label="浏阳烟花十景先导片">
+      <button class="circle dismiss" aria-label="关闭">
+        <svg><use href="#close" /></svg>
+      </button>
+      <video
+        controls
+        playsinline
+        preload="none"
+        poster="scenes/liuyang/covers/01.jpg"
+        src="gallery/film/trailer.mp4"
+      ></video>
+    </dialog>
+    <dialog id="theatre" aria-label="互动场景">
+      <div class="toolbar">
+        <button class="dismiss">
+          <svg class="prev"><use href="#arrow" /></svg>返回展厅
+        </button>
+        <span class="now"></span>
+        <a
+          id="standalone"
+          target="_blank"
+          rel="noopener"
+          title="在新标签页打开"
+          aria-label="在新标签页打开"
+          ><svg><use href="#external" /></svg
+        ></a>
+        <button data-step="-1" aria-label="上一景" class="prev">
+          <svg><use href="#arrow" /></svg>
+        </button>
+        <button data-step="1" aria-label="下一景">
+          <svg><use href="#arrow" /></svg>
+        </button>
+      </div>
+      <div class="stage"></div>
+    </dialog>
+  </body>
 </html>

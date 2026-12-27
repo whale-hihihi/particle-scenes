@@ -9,6 +9,7 @@ Thumbs.db
 qa/
 *.dat
 *.mp4
+!gallery/film/*.mp4
 *.zip
 scenes/time-tree/sound/sources/
 scenes/time-tree/frame.png
