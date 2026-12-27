@@ -4,3 +4,6 @@
 *.jpg binary
 *.png binary
 scenes/time-tree/index.html linguist-generated=true
+scenes/sky-gate/index.html linguist-generated=true
+scenes/liuyang/players/*.html linguist-generated=true
+*.mp4 binary

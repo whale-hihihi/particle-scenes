@@ -1,0 +1,3 @@
+# Optional. The standalone player and build.py do not need these packages.
+playwright>=1.48,<2
+Pillow>=9.1
