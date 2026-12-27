@@ -1,6 +1,6 @@
-# 时空之树 · 生长与坠焰
+# 世界之树 · 生长与坠焰
 
-[在线穿梭](https://whale-hihihi.github.io/particle-scenes/scenes/time-tree/)　·　[固定远景](https://whale-hihihi.github.io/particle-scenes/scenes/time-tree/?wide=1)　·　[下载离线网页](https://github.com/whale-hihihi/particle-scenes/releases/download/v1.1.0/time-tree.html)　·　[返回作品集](../../README.md)
+[在线穿梭](https://whale-hihihi.github.io/particle-scenes/scenes/time-tree/)　·　[固定远景](https://whale-hihihi.github.io/particle-scenes/scenes/time-tree/?wide=1)　·　[下载当前离线网页](https://raw.githubusercontent.com/whale-hihihi/particle-scenes/main/scenes/time-tree/index.html)　·　[旧版 v1.1.0](https://github.com/whale-hihihi/particle-scenes/releases/download/v1.1.0/time-tree.html)　·　[返回作品集](../../README.md)
 
 下载后用支持 WebGL 2 的浏览器打开 HTML 文件。按 M 开启声音，按 V 切换穿梭与固定远景。按空格暂停后仍可拖动视角，滚轮或双指可以缩放。用 0.25 倍速观察火星的离枝过程。用 R 重播。
 

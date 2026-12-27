@@ -24,6 +24,9 @@ with sync_playwright() as p:
         start_wide = h > w
         page.goto(url + ('?wide=1' if start_wide else ''))
         page.wait_for_function('window.ready === true',timeout=30000)
+        assert page.title().startswith('世界之树')
+        assert page.locator('h1').text_content() == '世界之树'
+        assert page.locator('header small').text_content() == 'WORLD TREE'
         page.wait_for_function("document.querySelector('#far').hasAttribute('aria-pressed')")
         assert page.get_attribute('#far', 'aria-pressed') == str(start_wide).lower()
         page.wait_for_function('parseFloat(document.querySelector("#scrub").value)>.18',timeout=6000)
